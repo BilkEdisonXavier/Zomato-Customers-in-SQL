@@ -1,0 +1,37 @@
+#Problem: Find Zomato Customers Who Ordered Only
+          on Weekends in Last 3 Months.
+
+#Create & Insert DDL (MySQL):
+
+CREATE TABLE zomato_orders (
+order_id INT,
+customer_id INT,
+customer_name VARCHAR(50),
+order_date DATE
+);
+INSERT INTO zomato_orders VALUES
+(1, 1001, 'Gowtham', '2025-04-05'), -- Saturday
+(2, 1001, 'Gowtham', '2025-04-06'), -- Sunday
+(3, 1001, 'Gowtham', '2025-04-12'); -- Saturday
+
+#Solution:
+
+WITH order_days AS (
+SELECT customer_id,
+MAX(CASE WHEN DAYOFWEEK(order_date) BETWEEN 2 AND 6 THEN 1 ELSE 0
+END) AS weekday_order,
+MAX(CASE WHEN DAYOFWEEK(order_date) IN (1,7) THEN 1 ELSE 0 END) AS
+weekend_order
+FROM zomato_orders
+WHERE order_date >= DATE_SUB(CURDATE(), INTERVAL 3 MONTH)
+GROUP BY customer_id
+)
+SELECT customer_id
+FROM order_days
+WHERE weekend_order = 1 AND weekday_order = 0;
+
+#Explanation:
+
+● Uses DAYOFWEEK() to classify orders as weekday or weekend.
+● Filters customers ordering only on weekends.
+● Useful for targeted weekend promotions.
